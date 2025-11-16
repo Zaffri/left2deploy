@@ -1,0 +1,13 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Left2deploy",
+  "outputfilename": "Left2deploy",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "Steven Morrison",
+    "email": "8107863+Zaffri@users.noreply.github.com"
+  }
+}
