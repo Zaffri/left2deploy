@@ -1,22 +1,21 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useModalStore } from "../stores/modal";
+import { useDeploymentStore } from "../stores/deployment";
 import Button from "../components/Button.vue";
 
-const repos = ref([
-    {
-        name: "codebase-one",
-    },
-    {
-        name: "codebase-two",
-    },
-]);
+const modalStore = useModalStore();
+const deploymentStore = useDeploymentStore();
 </script>
 
 <template>
     <div class="w-full">
         <div class="flex justify-between pt-4">
             <div>
-                <Button label="Add repo" />
+                <Button
+                    @click="modalStore.activateModal('ModalAddRepo')"
+                    label="Add repo"
+                />
             </div>
 
             <div>
@@ -25,7 +24,7 @@ const repos = ref([
         </div>
 
         <div
-            v-for="repo in repos"
+            v-for="repo in deploymentStore.repos"
             class="w-full mt-6 bg-white p-6 rounded-lg shadow-xl"
         >
             <h2

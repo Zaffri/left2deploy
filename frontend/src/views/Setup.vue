@@ -26,7 +26,7 @@ function setGithubToken() {
         <div class="flex space-x-3">
             <input
                 v-model="githubToken"
-                type="text"
+                type="password"
                 placeholder="Your token..."
                 class="grow appearance-none rounded-md border border-gray-300 px-4 py-2 text-base text-gray-700 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-150 ease-in-out"
                 aria-label="Access Token"
