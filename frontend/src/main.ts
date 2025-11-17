@@ -2,12 +2,12 @@ import { createApp } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { createPinia } from "pinia";
 import App from "./App.vue";
-import Setup from "./views/Setup.vue";
+import Deployment from "./views/Deployment.vue";
 import "./style.css";
 
 const routes = [
   {
-    component: Setup,
+    component: Deployment,
     path: "/",
   },
 ];
