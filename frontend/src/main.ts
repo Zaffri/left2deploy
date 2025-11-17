@@ -1,5 +1,6 @@
 import { createApp } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
+import { createPinia } from "pinia";
 import App from "./App.vue";
 import Setup from "./views/Setup.vue";
 import "./style.css";
@@ -16,6 +17,9 @@ const router = createRouter({
   history: createMemoryHistory(),
 });
 
+const piniaStore = createPinia();
 const app = createApp(App);
+
 app.use(router);
+app.use(piniaStore);
 app.mount("#app");
