@@ -51,7 +51,7 @@ const types = {
 </script>
 
 <template>
-    <button :class="types[props.type]" v-title="props.title">
+    <button :class="types[props.type]" :name="props.title">
         {{ props.label }}
     </button>
 </template>
