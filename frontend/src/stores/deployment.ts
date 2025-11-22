@@ -7,21 +7,19 @@ interface Repo {
 const state = (): {
   repos: Repo[];
 } => ({
-  repos: [
-    {
-      name: "codebase-one",
-    },
-    {
-      name: "codebase-two",
-    },
-  ],
+  repos: [],
 });
 
 export const useDeploymentStore = defineStore("deployment", {
   state,
   actions: {
-    addRepo(repo: Repo) {
-      this.repos.push(repo);
+    addRepo(newRepo: Repo) {
+      const exists = this.repos.find((repo) => repo.name === newRepo.name);
+      if (exists) {
+        return { error: "Already exists" };
+      }
+      this.repos.push(newRepo);
+      return { ok: true };
     },
   },
 });

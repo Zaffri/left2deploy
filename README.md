@@ -17,3 +17,6 @@ to this in your browser, and you can call your Go code from devtools.
 ## Building
 
 To build a redistributable, production mode package, use `wails build`.
+
+## Notes for final write up
+- Designed for org repos, setup PAT token for the org and make sure members READ permission is set.
