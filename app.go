@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/google/go-github/v79/github"
 	"golang.org/x/oauth2"
@@ -26,7 +27,12 @@ func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 }
 
-func (a *App) RepoSearch(searchTerm string) ([]string, error) {
+type RepoSearchResult struct {
+	Name                string `json:"name"`
+	LastDeployedVersion string `json:"lastDeployedVersion"`
+}
+
+func (a *App) RepoSearch(searchTerm string) ([]RepoSearchResult, error) {
 	// TODO: take from user setup component instead - only for test atm!
 	githubToken := os.Getenv("GH_CC_ORG_TOKEN")
 	tokenSource := oauth2.StaticTokenSource(
@@ -52,16 +58,25 @@ func (a *App) RepoSearch(searchTerm string) ([]string, error) {
 		return nil, err
 	}
 
-	repoNames := []string{}
+	searchResults := []RepoSearchResult{}
 
 	for _, repo := range repos {
 		if repo.Name != nil {
 			repoName := *repo.Name
-			repoNames = append(repoNames, repoName)
+			lastDeployedVersion, err := getRepoVariable(client, orgName, repoName, "LAST_DEPLOYED_VERSION")
+
+			if err != nil {
+				fmt.Println(err)
+				errorMessage := fmt.Sprintf("Failed to fetch last deployed version for '%s'", repoName)
+				return nil, errors.New(errorMessage)
+			}
+
+			searchResult := RepoSearchResult{Name: *repo.Name, LastDeployedVersion: lastDeployedVersion}
+			searchResults = append(searchResults, searchResult)
 		}
 	}
 
-	return repoNames, nil
+	return searchResults, nil
 }
 
 // Assuming that we are using org token
@@ -79,4 +94,18 @@ func getCurrentOrg(client *github.Client) (*github.Organization, error) {
 
 	myOrg := orgs[0]
 	return myOrg, nil
+}
+
+func getRepoVariable(client *github.Client, organisation string, repoName string, variableName string) (string, error) {
+	variable, _, err := client.Actions.GetRepoVariable(context.Background(), organisation, repoName, variableName)
+
+	if err != nil {
+		// TODO: seems a bit brittle, find better way
+		if strings.Contains(err.Error(), "404") {
+			return "", nil
+		}
+		return "", errors.New("Failed to get variable")
+	}
+
+	return variable.Value, nil
 }

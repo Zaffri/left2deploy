@@ -6,6 +6,12 @@ import Button from "../components/Button.vue";
 
 const modalStore = useModalStore();
 const deploymentStore = useDeploymentStore();
+
+function handleVersionChange(repoName: string, event: EventTarget | null) {
+    if (event && "value" in event && typeof event.value === "string") {
+        deploymentStore.updateRepoVersion(repoName, event.value);
+    }
+}
 </script>
 
 <template>
@@ -36,7 +42,7 @@ const deploymentStore = useDeploymentStore();
             <div class="flex space-x-6">
                 <div class="flex-1">
                     <label
-                        for="field-one"
+                        for="current-version"
                         class="block text-sm font-medium text-gray-700 mb-1"
                     >
                         Current version
@@ -45,7 +51,11 @@ const deploymentStore = useDeploymentStore();
                         <Button label="Fetch" type="tertiary" />
                         <input
                             type="text"
-                            id="field-one"
+                            :value="repo.lastDeployedVersion"
+                            @input="
+                                handleVersionChange(repo.name, $event.target)
+                            "
+                            id="current-version"
                             placeholder="Enter current version"
                             class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border"
                         />
@@ -54,14 +64,14 @@ const deploymentStore = useDeploymentStore();
 
                 <div class="flex-1">
                     <label
-                        for="field-two"
+                        for="target-version"
                         class="block text-sm font-medium text-gray-700 mb-1"
                     >
                         Target version
                     </label>
                     <input
                         type="text"
-                        id="field-two"
+                        id="target-version"
                         placeholder="Enter target deployment version"
                         class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border"
                     />

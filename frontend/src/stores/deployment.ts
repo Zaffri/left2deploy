@@ -1,8 +1,9 @@
 import { defineStore } from "pinia";
 
-interface Repo {
+export type Repo = {
   name: string;
-}
+  lastDeployedVersion: string;
+};
 
 const state = (): {
   repos: Repo[];
@@ -20,6 +21,12 @@ export const useDeploymentStore = defineStore("deployment", {
       }
       this.repos.push(newRepo);
       return { ok: true };
+    },
+    updateRepoVersion(repoName: string, newVersion: string) {
+      const targetRepo = this.repos.find((repo) => repo.name === repoName);
+      if (targetRepo) {
+        targetRepo.lastDeployedVersion = newVersion;
+      }
     },
   },
 });
