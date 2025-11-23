@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { useDeploymentStore } from "../stores/deployment";
+import { useDeploymentStore, type Repo } from "../stores/deployment";
 import { useModalStore } from "../stores/modal";
 import Button from "./Button.vue";
 import { RepoSearch } from "../../wailsjs/go/main/App";
@@ -9,19 +9,19 @@ const modalStore = useModalStore();
 const deploymentStore = useDeploymentStore();
 const searchTerm = ref("");
 const errorMessage = ref("");
-const searchResults = ref<string[]>([]);
+const searchResults = ref<Repo[]>([]);
 
 const searchFunction = debounce(searchRepos, 300);
 
-function addRepo(name: string) {
-    if (name) {
-        deploymentStore.addRepo({ name });
-        modalStore.deactiveModal();
-    }
+function addRepo(repo: Repo) {
+    deploymentStore.addRepo(repo);
+    modalStore.deactiveModal();
 }
 
 function handleSearchInput() {
-    searchFunction(searchTerm);
+    if (searchTerm.value !== "") {
+        searchFunction(searchTerm);
+    }
 }
 
 async function searchRepos() {
@@ -76,7 +76,7 @@ function debounce<T extends Function>(callback: T, waitInMs: number) {
                         class="px-4 py-2 cursor-pointer hover:bg-gray-100"
                         @click="addRepo(searchResult)"
                     >
-                        {{ searchResult }}
+                        {{ searchResult.name }}
                     </li>
                 </ul>
             </div>
