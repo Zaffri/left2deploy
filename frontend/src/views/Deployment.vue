@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useModalStore } from "../stores/modal";
 import { useDeploymentStore } from "../stores/deployment";
+import router from "../router";
 import Button from "../components/Button.vue";
 
 const modalStore = useModalStore();
@@ -41,7 +42,11 @@ function removeRepo(repoName: string) {
             </div>
 
             <div>
-                <Button label="Check deployment" type="primary" />
+                <Button
+                    @click="router.push({ name: 'Report' })"
+                    label="Check deployment"
+                    type="primary"
+                />
             </div>
         </div>
 
