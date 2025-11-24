@@ -3,6 +3,8 @@ export namespace main {
 	export class RepoSearchResult {
 	    name: string;
 	    lastDeployedVersion: string;
+	    latestVersion: string;
+	    targetVersion: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new RepoSearchResult(source);
@@ -12,6 +14,8 @@ export namespace main {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.name = source["name"];
 	        this.lastDeployedVersion = source["lastDeployedVersion"];
+	        this.latestVersion = source["latestVersion"];
+	        this.targetVersion = source["targetVersion"];
 	    }
 	}
 

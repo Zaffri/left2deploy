@@ -28,3 +28,7 @@ To build a redistributable, production mode package, use `wails build`.
 ### Notes for final write up
 - Designed for org repos, setup PAT token for the org and make sure members READ permission is set.
 - Should add GIF/animation of the tool in action to top of readme
+
+### Future additions
+- Ability to customise whats important i.e. what information to extract from commits messages (rather than default commitizen field names)
+- Safety warning that alerts user if a particular repo's commits do not follow your expected shape e.g. don't have required fields that you configure ('Closes', 'Breaking change' etc.)

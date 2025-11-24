@@ -30,6 +30,8 @@ func (a *App) startup(ctx context.Context) {
 type RepoSearchResult struct {
 	Name                string `json:"name"`
 	LastDeployedVersion string `json:"lastDeployedVersion"`
+	LatestVersion       string `json:"latestVersion"`
+	TargetVersion       string `json:"targetVersion"`
 }
 
 func (a *App) RepoSearch(searchTerm string) ([]RepoSearchResult, error) {
@@ -71,7 +73,20 @@ func (a *App) RepoSearch(searchTerm string) ([]RepoSearchResult, error) {
 				return nil, errors.New(errorMessage)
 			}
 
-			searchResult := RepoSearchResult{Name: *repo.Name, LastDeployedVersion: lastDeployedVersion}
+			// TODO: should it be latest commit instead (tag may not be created yet)?
+			latestTag, err := getLatestTag(client, orgName, repoName)
+
+			if err != nil {
+				errorMessage := fmt.Sprintf("Failed to fetch latest version for '%s'", repoName)
+				return nil, errors.New(errorMessage)
+			}
+
+			searchResult := RepoSearchResult{
+				Name:                *repo.Name,
+				LastDeployedVersion: lastDeployedVersion,
+				LatestVersion:       latestTag,
+				TargetVersion:       latestTag,
+			}
 			searchResults = append(searchResults, searchResult)
 		}
 	}
@@ -108,4 +123,27 @@ func getRepoVariable(client *github.Client, organisation string, repoName string
 	}
 
 	return variable.Value, nil
+}
+
+func getLatestTag(client *github.Client, organisation string, repoName string) (string, error) {
+	tags, _, err := client.Repositories.ListTags(context.Background(), organisation, repoName, nil)
+
+	if err != nil {
+		return "", err
+	}
+
+	if len(tags) == 0 {
+		return "", nil
+	}
+
+	// Tags are in decending order
+	latestTag := tags[0]
+
+	if latestTag.Name == nil {
+		return "", nil
+	}
+
+	fmt.Println(*latestTag.Name)
+
+	return *latestTag.Name, nil
 }

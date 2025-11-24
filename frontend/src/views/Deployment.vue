@@ -7,9 +7,21 @@ import Button from "../components/Button.vue";
 const modalStore = useModalStore();
 const deploymentStore = useDeploymentStore();
 
-function handleVersionChange(repoName: string, event: EventTarget | null) {
+function handleCurrentVersionChange(
+    repoName: string,
+    event: EventTarget | null,
+) {
     if (event && "value" in event && typeof event.value === "string") {
         deploymentStore.updateRepoVersion(repoName, event.value);
+    }
+}
+
+function handleTargetVersionChange(
+    repoName: string,
+    event: EventTarget | null,
+) {
+    if (event && "value" in event && typeof event.value === "string") {
+        deploymentStore.updateTargetVersion(repoName, event.value);
     }
 }
 
@@ -67,7 +79,10 @@ function removeRepo(repoName: string) {
                             type="text"
                             :value="repo.lastDeployedVersion"
                             @input="
-                                handleVersionChange(repo.name, $event.target)
+                                handleCurrentVersionChange(
+                                    repo.name,
+                                    $event.target,
+                                )
                             "
                             id="current-version"
                             placeholder="Enter current version"
@@ -85,6 +100,10 @@ function removeRepo(repoName: string) {
                     </label>
                     <input
                         type="text"
+                        :value="repo.targetVersion"
+                        @input="
+                            handleTargetVersionChange(repo.name, $event.target)
+                        "
                         id="target-version"
                         placeholder="Enter target deployment version"
                         class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border"
