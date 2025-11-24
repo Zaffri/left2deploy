@@ -12,6 +12,10 @@ function handleVersionChange(repoName: string, event: EventTarget | null) {
         deploymentStore.updateRepoVersion(repoName, event.value);
     }
 }
+
+function removeRepo(repoName: string) {
+    deploymentStore.removeRepo(repoName);
+}
 </script>
 
 <template>
@@ -33,11 +37,21 @@ function handleVersionChange(repoName: string, event: EventTarget | null) {
             v-for="repo in deploymentStore.repos"
             class="w-full mt-6 bg-white p-6 rounded-lg shadow-xl"
         >
-            <h2
-                class="text-xl font-semibold text-gray-600 mb-4 border-b border-b-zinc-200 pb-2"
-            >
-                Repo: {{ repo.name }}
-            </h2>
+            <div class="flex justify-between">
+                <h2
+                    class="text-xl font-semibold text-gray-600 mb-4 border-b border-b-zinc-200 pb-2"
+                >
+                    Repo: {{ repo.name }}
+                </h2>
+
+                <div>
+                    <Button
+                        @click="removeRepo(repo.name)"
+                        label="X"
+                        type="tertiary"
+                    />
+                </div>
+            </div>
 
             <div class="flex space-x-6">
                 <div class="flex-1">

@@ -28,5 +28,8 @@ export const useDeploymentStore = defineStore("deployment", {
         targetRepo.lastDeployedVersion = newVersion;
       }
     },
+    removeRepo(repoName: string) {
+      this.repos = this.repos.filter((repo) => repo.name !== repoName);
+    },
   },
 });
