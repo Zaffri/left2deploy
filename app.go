@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/google/go-github/v79/github"
@@ -146,4 +148,140 @@ func getLatestTag(client *github.Client, organisation string, repoName string) (
 	fmt.Println(*latestTag.Name)
 
 	return *latestTag.Name, nil
+}
+
+type ReportResult struct {
+	Codebases       []string `json:"codebases"`
+	BreakingChanges []string `json:"breakingChanges"`
+}
+
+func (a *App) GetReportData(reportRequests []RepoSearchResult) (map[string]ReportResult, error) {
+	// results := []ReportResult{}
+	githubToken := os.Getenv("GH_CC_ORG_TOKEN")
+	tokenSource := oauth2.StaticTokenSource(
+		&oauth2.Token{AccessToken: githubToken},
+	)
+	oauthClient := oauth2.NewClient(context.Background(), tokenSource)
+	client := github.NewClient(oauthClient)
+
+	myOrg, err := getCurrentOrg(client)
+
+	if err != nil {
+		fmt.Println(err)
+		return nil, errors.New("Failed to fetch report data")
+	}
+
+	orgName := myOrg.GetLogin()
+	reportResults := map[string]ReportResult{}
+
+	for _, reportRequest := range reportRequests {
+		err := getCommitDiff(reportResults, client, orgName, reportRequest.Name, reportRequest.LastDeployedVersion, reportRequest.TargetVersion)
+
+		if err != nil {
+			fmt.Println(err)
+			return nil, errors.New("Failed to fetch report data")
+		}
+	}
+	return reportResults, nil
+}
+
+func getCommitDiff(reportResults map[string]ReportResult, client *github.Client, organisation string, repoName string, lastDeployedVersion string, targetVersion string) error {
+	comparison, _, err := client.Repositories.CompareCommits(context.Background(), organisation, repoName, lastDeployedVersion, targetVersion, nil)
+
+	if err != nil {
+		fmt.Println("Failed to fetch target repo", err)
+		return errors.New("Unable to fetch data required for report")
+	}
+
+	commitsDiff := comparison.Commits
+	filteredCommits := []string{}
+	// results := []ReportResult{}
+
+	// TODO: consider pagination...
+	for _, repoCommit := range commitsDiff {
+		commitMessage := ""
+
+		if repoCommit.Commit.Message != nil {
+			commitMessage = *repoCommit.Commit.Message
+			// TODO: filter out chore commits - can add configurability for filter later
+			const commitsToIgnore = "chore.*release"
+			isChoreCommit, err := regexp.MatchString(commitsToIgnore, commitMessage)
+
+			if err != nil {
+				fmt.Println("Unable to check commits message", err)
+				return errors.New("Failed to extract data from commit messages")
+			}
+
+			if !isChoreCommit {
+				addToResult(reportResults, repoName, commitMessage)
+				filteredCommits = append(filteredCommits, commitMessage)
+			}
+		}
+	}
+
+	return nil
+}
+
+func addToResult(reportResults map[string]ReportResult, repoName string, commitMessage string) {
+	// TODO: make configurable
+	ticketText := "Closes:"
+	breakingChangesText := "BREAKING CHANGE:"
+
+	ticketData := extractUsingRegex(commitMessage, ticketText, "commitDataToExtract")
+	breakingChangeData := extractUsingRegex(commitMessage, breakingChangesText, "commitDataToExtract")
+
+	if ticketData == "" {
+		return
+	}
+
+	_, ok := reportResults[ticketData]
+
+	if ok {
+		updatedRepos := addUniqueToSlice(reportResults[ticketData].Codebases, repoName)
+		updatedBreakingChanges := reportResults[ticketData].BreakingChanges
+
+		if breakingChangeData != "" {
+			updatedBreakingChanges = addUniqueToSlice(reportResults[ticketData].BreakingChanges, breakingChangeData)
+		}
+
+		reportResults[ticketData] = ReportResult{
+			Codebases:       updatedRepos,
+			BreakingChanges: updatedBreakingChanges,
+		}
+	} else {
+		updatedBreakingChanges := []string{}
+
+		if breakingChangeData != "" {
+			updatedBreakingChanges = []string{breakingChangeData}
+		}
+
+		reportResults[ticketData] = ReportResult{
+			Codebases:       []string{repoName},
+			BreakingChanges: updatedBreakingChanges,
+		}
+	}
+}
+
+func addUniqueToSlice(sliceInput []string, newItem string) []string {
+	itemExists := slices.Contains(sliceInput, newItem)
+
+	if itemExists {
+		return sliceInput
+	}
+	return append(sliceInput, newItem)
+}
+
+func extractUsingRegex(inputString string, targetText string, nameCaptureGroup string) string {
+	regexPattern := fmt.Sprintf(`(?m)%s\s*(?<%s>.*?)$`, targetText, nameCaptureGroup)
+	regex := regexp.MustCompile(regexPattern)
+	stringMatches := regex.FindStringSubmatch(inputString)
+
+	if len(stringMatches) > 1 {
+		dataIndex := regex.SubexpIndex("commitDataToExtract")
+
+		if dataIndex != 0 {
+			return stringMatches[dataIndex]
+		}
+	}
+	return ""
 }
