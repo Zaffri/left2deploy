@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { useDeploymentStore, type Repo } from "../stores/deployment";
 import { useModalStore } from "../stores/modal";
 import Button from "./Button.vue";
+import LoadingIcon from "./LoadingIcon.vue";
 import { RepoSearch } from "../../wailsjs/go/main/App";
 
 const modalStore = useModalStore();
@@ -10,6 +11,7 @@ const deploymentStore = useDeploymentStore();
 const searchTerm = ref("");
 const errorMessage = ref("");
 const searchResults = ref<Repo[]>([]);
+const isLoading = ref(false);
 
 const searchFunction = debounce(searchRepos, 300);
 
@@ -26,8 +28,9 @@ function handleSearchInput() {
 
 async function searchRepos() {
     try {
-        // TODO: add nice loading icon/indicator or something
+        isLoading.value = true;
         const repos = await RepoSearch(searchTerm.value);
+        isLoading.value = false;
         searchResults.value = repos;
     } catch (err) {
         const errMessage = typeof err === "string" ? err : "Unknown err...";
@@ -65,8 +68,12 @@ function debounce<T extends Function>(callback: T, waitInMs: number) {
                 placeholder="Search..."
                 class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm"
             />
+            {{ isLoading }}
+            <div v-if="isLoading" class="my-2">
+                <LoadingIcon size="small" />
+            </div>
             <div
-                v-if="searchResults.length"
+                v-if="!isLoading && searchResults.length"
                 id="autocomplete-dropdown"
                 class="z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto"
             >

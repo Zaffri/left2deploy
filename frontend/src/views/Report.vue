@@ -1,46 +1,62 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { useDeploymentStore } from "../stores/deployment";
+import { GetReportData } from "../../wailsjs/go/main/App";
+import LoadingIcon from "../components/LoadingIcon.vue";
 
-const reportInfo = ref([
+type ReportData = Record<
+    string,
     {
-        ticket: "ABC-103",
-        codebases: ["codebase-one", "codebase-two"],
-        breakingChanges: [
-            "Requires data migration - see ticket",
-            "New environment variables",
-        ],
-    },
-    {
-        ticket: "ABC-107",
-        codebases: ["codebase-one"],
-        breakingChanges: [],
-    },
-    {
-        ticket: "ABC-108",
-        codebases: ["codebase-two"],
-        breakingChanges: [],
-    },
-    {
-        ticket: "ABC-108",
-        codebases: ["codebase-one"],
-        breakingChanges: [],
-    },
-]);
+        codebases: string[];
+        breakingChanges: string[];
+    }
+>;
+
+const reportData = ref<ReportData>({});
+const isLoading = ref(true);
+const deploymentStore = useDeploymentStore();
+
+async function getReportData() {
+    const repos = deploymentStore.repos;
+    // TODO: check if this can throw
+    const data = await GetReportData(repos);
+    reportData.value = data;
+    isLoading.value = false;
+}
+
+const tickets = computed(() => {
+    const prepared = Object.entries(reportData.value).map(([key, value]) => {
+        return {
+            name: key,
+            codebases: value.codebases,
+            breakingChanges: value.breakingChanges,
+        };
+    });
+    return prepared;
+});
+
+onMounted(() => {
+    getReportData();
+});
 </script>
 
 <template>
     <div class="w-full">
-        <div class="pt-4">
+        <div v-if="isLoading" class="flex justify-center items-center h-screen">
+            <LoadingIcon />
+        </div>
+
+        <div v-else class="pt-4">
             <div class="p-4 mt-6 bg-white shadow-lg rounded-lg">
                 <h2 class="text-xl font-bold mb-4 text-gray-800">
                     All tickets
                 </h2>
 
                 <span
-                    v-for="report in reportInfo"
+                    v-for="ticket in tickets"
                     class="ml-4 text-xs font-medium text-indigo-100 bg-indigo-500 px-2 py-0.5 rounded-full"
                 >
-                    {{ report.ticket }}
+                    {{ ticket.name }}
                 </span>
             </div>
 
@@ -49,26 +65,26 @@ const reportInfo = ref([
 
                 <div class="space-y-3">
                     <div
-                        v-for="report in reportInfo"
+                        v-for="ticket in tickets"
                         class="p-3 bg-gray-50 border border-gray-200 rounded-md"
                     >
                         <div>
                             <div class="flex justify-between font-semibold">
                                 <div class="text-indigo-600">
-                                    {{ report?.ticket }}
+                                    {{ ticket.name }}
                                 </div>
                                 <div class="ml-4 text-gray-400">
-                                    {{ report.codebases.join(", ") }}
+                                    {{ ticket.codebases.join(", ") }}
                                 </div>
                             </div>
                             <div class="mt-1 text-sm text-gray-600">
-                                <div v-if="report.breakingChanges.length === 0">
+                                <div v-if="ticket.breakingChanges.length === 0">
                                     No breaking changes
                                 </div>
                                 <div
                                     v-for="(
                                         breakingChange, index
-                                    ) in report.breakingChanges"
+                                    ) in ticket.breakingChanges"
                                 >
                                     <span class="font-medium"
                                         >Breaking change:</span
@@ -76,7 +92,7 @@ const reportInfo = ref([
                                     {{ breakingChange }}
                                     <hr
                                         v-if="
-                                            report.breakingChanges.length !==
+                                            ticket.breakingChanges.length !==
                                             index + 1
                                         "
                                         class="border-t border-gray-300 my-3"
