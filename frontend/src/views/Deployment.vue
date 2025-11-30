@@ -3,6 +3,7 @@ import { useModalStore } from "../stores/modal";
 import { useDeploymentStore } from "../stores/deployment";
 import router from "../router";
 import Button from "../components/Button.vue";
+import { computed } from "vue";
 
 const modalStore = useModalStore();
 const deploymentStore = useDeploymentStore();
@@ -28,6 +29,16 @@ function handleTargetVersionChange(
 function removeRepo(repoName: string) {
   deploymentStore.removeRepo(repoName);
 }
+
+const validDeploymentData = computed(() => {
+  if (!deploymentStore.repos.length) return false;
+
+  const containsInvalidRepo = deploymentStore.repos.some(repo => {
+    return !repo.lastDeployedVersion || !repo.targetVersion;
+  });
+
+  return containsInvalidRepo ? false : true;
+});
 </script>
 
 <template>
@@ -42,6 +53,7 @@ function removeRepo(repoName: string) {
 
       <div>
         <Button
+          v-if="validDeploymentData"
           label="Check deployment"
           type="primary"
           @click="router.push({ name: 'Report' })"

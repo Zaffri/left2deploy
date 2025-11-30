@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { useDeploymentStore } from "../stores/deployment";
 import { GetReportData } from "../../wailsjs/go/main/App";
+import { useDeploymentStore } from "../stores/deployment";
+import router from "../router";
 import LoadingIcon from "../components/LoadingIcon.vue";
+import Button from "../components/Button.vue";
 
 type ReportData = Record<
     string,
@@ -53,6 +55,20 @@ onMounted(() => {
       v-else
       class="pt-4"
     >
+      <div class="flex justify-between">
+        <div class="flex justify-between gap-x-4 p-4 bg-white shadow-lg rounded-lg">
+          <div v-for="repo in deploymentStore.repos">
+            <div class="text-sm text-gray-700 border-r border-gray-300 pr-4">{{ repo.name }}</div>
+            <div class="text-sm text-blue-600">{{ repo.lastDeployedVersion }} &rarr; {{ repo.targetVersion }}</div>
+          </div>
+        </div>
+
+        <Button
+          label="Back"
+          type="primary"
+          @click="router.push({ name: 'Deployment' })"
+        />
+      </div>
       <div class="p-4 mt-6 bg-white shadow-lg rounded-lg">
         <h2 class="text-xl font-bold mb-4 text-gray-800">
           All tickets
