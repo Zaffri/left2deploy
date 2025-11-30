@@ -8,7 +8,6 @@ const githubToken = ref("");
 
 function setGithubToken() {
     store.setGithubToken(githubToken.value);
-    console.log({ tokenFromStore: store.$state.githubToken });
 }
 </script>
 

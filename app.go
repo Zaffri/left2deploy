@@ -156,7 +156,6 @@ type ReportResult struct {
 }
 
 func (a *App) GetReportData(reportRequests []RepoSearchResult) (map[string]ReportResult, error) {
-	// results := []ReportResult{}
 	githubToken := os.Getenv("GH_CC_ORG_TOKEN")
 	tokenSource := oauth2.StaticTokenSource(
 		&oauth2.Token{AccessToken: githubToken},
@@ -195,7 +194,6 @@ func getCommitDiff(reportResults map[string]ReportResult, client *github.Client,
 
 	commitsDiff := comparison.Commits
 	filteredCommits := []string{}
-	// results := []ReportResult{}
 
 	// TODO: consider pagination...
 	for _, repoCommit := range commitsDiff {

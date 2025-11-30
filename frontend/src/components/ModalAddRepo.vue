@@ -68,7 +68,6 @@ function debounce<T extends Function>(callback: T, waitInMs: number) {
                 placeholder="Search..."
                 class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm"
             />
-            {{ isLoading }}
             <div v-if="isLoading" class="my-2">
                 <LoadingIcon size="small" />
             </div>

@@ -11,10 +11,10 @@ const props = withDefaults(
 );
 
 const classList = computed(() => {
-    const size = props.size == "large" ? 16 : 5;
-    const borderSize = props.size == "large" ? 4 : 2;
+    const largeIconClass = 'animate-spin rounded-full h-16 w-16 border-4 border-solid border-blue-400 border-t-transparent';
+    const smallIconClass = 'animate-spin rounded-full h-5 w-5 border-3 border-solid border-blue-400 border-t-transparent';
 
-    return `animate-spin rounded-full h-${size} w-${size} border-${borderSize} border-solid border-blue-400 border-t-transparent`;
+    return props.size === 'large' ? largeIconClass : smallIconClass;
 });
 </script>
 
