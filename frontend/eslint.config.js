@@ -1,8 +1,7 @@
 import eslint from '@eslint/js';
-import eslintConfigPrettier from 'eslint-config-prettier';
 import eslintPluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
-import typescriptEslint from 'typescript-eslint';
+import typescriptEslint from 'typescript-eslint'
 
 export default typescriptEslint.config(
   { ignores: ['**/*.d.ts', '**/coverage', '**/dist', 'wailsjs/*'] },
@@ -22,8 +21,10 @@ export default typescriptEslint.config(
       },
     },
     rules: {
-      'vue/multi-word-component-names': 'off'
+      'vue/multi-word-component-names': 'off',
+      "@typescript-eslint/semi": "off",
+      'semi': ['error', 'always'],
+      'indent': ['error', 2],
     },
   },
-  eslintConfigPrettier
 );
