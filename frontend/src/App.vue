@@ -8,13 +8,13 @@ const store = useConfigStore();
 </script>
 
 <template>
-    <AppBar />
-    <Modal />
+  <AppBar />
+  <Modal />
 
-    <div class="flex flex-col items-center p-8 bg-gray-50 min-h-screen">
-        <Setup v-if="!store.githubToken" />
-        <router-view v-else></router-view>
-    </div>
+  <div class="flex flex-col items-center p-8 bg-gray-50 min-h-screen">
+    <Setup v-if="!store.githubToken" />
+    <router-view v-else />
+  </div>
 </template>
 
 <style></style>

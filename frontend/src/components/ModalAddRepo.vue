@@ -16,80 +16,88 @@ const isLoading = ref(false);
 const searchFunction = debounce(searchRepos, 300);
 
 function addRepo(repo: Repo) {
-    deploymentStore.addRepo(repo);
-    modalStore.deactiveModal();
+  deploymentStore.addRepo(repo);
+  modalStore.deactiveModal();
 }
 
 function handleSearchInput() {
-    if (searchTerm.value !== "") {
-        searchFunction(searchTerm);
-    }
+  if (searchTerm.value !== "") {
+    searchFunction(searchTerm);
+  }
 }
 
 async function searchRepos() {
-    try {
-        isLoading.value = true;
-        const repos = await RepoSearch(searchTerm.value);
-        isLoading.value = false;
-        searchResults.value = repos;
-    } catch (err) {
-        const errMessage = typeof err === "string" ? err : "Unknown err...";
-        errorMessage.value = errMessage;
-    }
+  try {
+    isLoading.value = true;
+    const repos = await RepoSearch(searchTerm.value);
+    isLoading.value = false;
+    searchResults.value = repos;
+  } catch (err) {
+    const errMessage = typeof err === "string" ? err : "Unknown err...";
+    errorMessage.value = errMessage;
+  }
 }
 
 // TODO: move to helper/utility folder for sharing
 function debounce<T extends Function>(callback: T, waitInMs: number) {
-    let timeoutId: number | undefined;
+  let timeoutId: number | undefined;
 
-    return function (this: ThisParameterType<T>, ...args: unknown[]) {
-        const context = this;
-        if (timeoutId) clearTimeout(timeoutId);
+  return function (this: ThisParameterType<T>, ...args: unknown[]) {
+    const context = this;
+    if (timeoutId) clearTimeout(timeoutId);
 
-        timeoutId = setTimeout(() => {
-            callback.apply(context, args);
-        }, waitInMs);
-    };
+    timeoutId = setTimeout(() => {
+      callback.apply(context, args);
+    }, waitInMs);
+  };
 }
 </script>
 
 <template>
-    <div>
-        <h3 class="text-lg font-semibold text-gray-800 mb-3">
-            Search for repo
-        </h3>
+  <div>
+    <h3 class="text-lg font-semibold text-gray-800 mb-3">
+      Search for repo
+    </h3>
 
-        <div class="mb-4">
-            <div v-if="errorMessage">Error: {{ errorMessage }}</div>
-            <input
-                type="text"
-                v-model="searchTerm"
-                @keyup="handleSearchInput"
-                placeholder="Search..."
-                class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm"
-            />
-            <div v-if="isLoading" class="my-2">
-                <LoadingIcon size="small" />
-            </div>
-            <div
-                v-if="!isLoading && searchResults.length"
-                id="autocomplete-dropdown"
-                class="z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto"
-            >
-                <ul class="py-1">
-                    <li
-                        v-for="searchResult in searchResults"
-                        class="px-4 py-2 cursor-pointer hover:bg-gray-100"
-                        @click="addRepo(searchResult)"
-                    >
-                        {{ searchResult.name }}
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="flex justify-end space-x-2">
-            <Button @click="modalStore.deactiveModal()" label="Cancel" />
-        </div>
+    <div class="mb-4">
+      <div v-if="errorMessage">
+        Error: {{ errorMessage }}
+      </div>
+      <input
+        v-model="searchTerm"
+        type="text"
+        placeholder="Search..."
+        class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+        @keyup="handleSearchInput"
+      >
+      <div
+        v-if="isLoading"
+        class="my-2"
+      >
+        <LoadingIcon size="small" />
+      </div>
+      <div
+        v-if="!isLoading && searchResults.length"
+        id="autocomplete-dropdown"
+        class="z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto"
+      >
+        <ul class="py-1">
+          <li
+            v-for="searchResult in searchResults"
+            class="px-4 py-2 cursor-pointer hover:bg-gray-100"
+            @click="addRepo(searchResult)"
+          >
+            {{ searchResult.name }}
+          </li>
+        </ul>
+      </div>
     </div>
+
+    <div class="flex justify-end space-x-2">
+      <Button
+        label="Cancel"
+        @click="modalStore.deactiveModal()"
+      />
+    </div>
+  </div>
 </template>
