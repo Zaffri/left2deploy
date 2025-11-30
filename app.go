@@ -106,7 +106,7 @@ func getCurrentOrg(client *github.Client) (*github.Organization, error) {
 
 	if len(orgs) == 0 {
 		fmt.Println("No orgs found for token!")
-		return nil, errors.New("Org not found")
+		return nil, errors.New("org not found")
 	}
 
 	myOrg := orgs[0]
@@ -121,7 +121,7 @@ func getRepoVariable(client *github.Client, organisation string, repoName string
 		if strings.Contains(err.Error(), "404") {
 			return "", nil
 		}
-		return "", errors.New("Failed to get variable")
+		return "", errors.New("failed to get variable")
 	}
 
 	return variable.Value, nil
@@ -156,6 +156,10 @@ type ReportResult struct {
 }
 
 func (a *App) GetReportData(reportRequests []RepoSearchResult) (map[string]ReportResult, error) {
+	if len(reportRequests) == 0 {
+		return map[string]ReportResult{}, nil
+	}
+
 	githubToken := os.Getenv("GH_CC_ORG_TOKEN")
 	tokenSource := oauth2.StaticTokenSource(
 		&oauth2.Token{AccessToken: githubToken},
@@ -167,7 +171,7 @@ func (a *App) GetReportData(reportRequests []RepoSearchResult) (map[string]Repor
 
 	if err != nil {
 		fmt.Println(err)
-		return nil, errors.New("Failed to fetch report data")
+		return nil, errors.New("failed to fetch report data")
 	}
 
 	orgName := myOrg.GetLogin()
@@ -178,7 +182,7 @@ func (a *App) GetReportData(reportRequests []RepoSearchResult) (map[string]Repor
 
 		if err != nil {
 			fmt.Println(err)
-			return nil, errors.New("Failed to fetch report data")
+			return nil, errors.New("failed to fetch report data")
 		}
 	}
 	return reportResults, nil
@@ -189,7 +193,7 @@ func getCommitDiff(reportResults map[string]ReportResult, client *github.Client,
 
 	if err != nil {
 		fmt.Println("Failed to fetch target repo", err)
-		return errors.New("Unable to fetch data required for report")
+		return errors.New("unable to fetch data required for report")
 	}
 
 	commitsDiff := comparison.Commits
@@ -207,7 +211,7 @@ func getCommitDiff(reportResults map[string]ReportResult, client *github.Client,
 
 			if err != nil {
 				fmt.Println("Unable to check commits message", err)
-				return errors.New("Failed to extract data from commit messages")
+				return errors.New("failed to extract data from commit messages")
 			}
 
 			if !isChoreCommit {
