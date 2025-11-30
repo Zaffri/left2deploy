@@ -18,7 +18,7 @@ const deploymentStore = useDeploymentStore();
 
 async function getReportData() {
     const repos = deploymentStore.repos;
-    // TODO: check if this can throw
+    // TODO: handle error
     const data = await GetReportData(repos);
     reportData.value = data;
     isLoading.value = false;
