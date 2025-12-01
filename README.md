@@ -25,13 +25,17 @@ to this in your browser, and you can call your Go code from devtools.
 
 To build a redistributable, production mode package, use `wails build`.
 
-### Notes for final write up
+### Notes for final README/docs
 - Designed for org repos, setup PAT token for the org and make sure members READ permission is set.
 - Should add GIF/animation of the tool in action to top of readme
+- Helpful linux tool for checking keychain/keyring `secret-tool lookup service SERVICE_NAME username USER`
 
 ### Future additions
-- Make CLI option - move Go repo code into one package to reuse across CLI and desktop 
+- Method to reset/update token from UI!
+- Harden token handling - avoid holding token in Vue state if possible, move to Go side? (alternativaly could just access keychain/keyring each time its needed)
+- Use wails logger rather than simple prints - https://wails.io/docs/next/reference/runtime/log/
+- Safety warning to alert user that there are commits after latest tag i.e. commits not in release
 - UX improvement - select multiple repos without leaving modal
+- Make CLI option - move Go repo code into one package to reuse across CLI and desktop 
 - Ability to customise whats important i.e. what information to extract from commits messages (rather than default commitizen field names)
 - Safety warning that alerts user if a particular repo's commits do not follow your expected shape e.g. don't have required fields that you configure ('Closes', 'Breaking change' etc.)
-- Access token should be stored in keyring

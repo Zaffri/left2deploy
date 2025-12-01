@@ -1,4 +1,6 @@
 import { defineStore } from "pinia";
+import { RepoSearch } from "../../wailsjs/go/main/App";
+import { useConfigStore } from "./config";
 
 export type Repo = {
   name: string;
@@ -39,5 +41,14 @@ export const useDeploymentStore = defineStore("deployment", {
     removeRepo(repoName: string) {
       this.repos = this.repos.filter((repo) => repo.name !== repoName);
     },
+    async repoSearch(searchTerm: string): Promise<{ results?: Repo[]; error?: string; }> {
+      try {
+        const config = useConfigStore();
+        const results = await RepoSearch(config.githubToken, searchTerm);
+        return { results };
+      } catch (err) {
+        return { error: 'Failed to perform search, please try again.' };
+      }
+    }
   },
 });

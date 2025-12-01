@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 
 	"github.com/google/go-github/v79/github"
 	"golang.org/x/oauth2"
@@ -17,9 +16,7 @@ type RepoSearchResult struct {
 	TargetVersion       string `json:"targetVersion"`
 }
 
-func RepoSearch(searchTerm string) ([]RepoSearchResult, error) {
-	// TODO: take from user setup component instead - only for test atm!
-	githubToken := os.Getenv("GH_CC_ORG_TOKEN")
+func RepoSearch(githubToken, searchTerm string) ([]RepoSearchResult, error) {
 	tokenSource := oauth2.StaticTokenSource(
 		&oauth2.Token{AccessToken: githubToken},
 	)

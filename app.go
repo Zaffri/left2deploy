@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 
-	core "Left2deploy/lib"
+	core "github.com/zaffri/left2deploy/lib"
 )
 
 // App struct
@@ -22,10 +22,18 @@ func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 }
 
-func (a *App) RepoSearch(searchTerm string) ([]core.RepoSearchResult, error) {
-	return core.RepoSearch(searchTerm)
+func (a *App) RepoSearch(githubToken string, searchTerm string) ([]core.RepoSearchResult, error) {
+	return core.RepoSearch(githubToken, searchTerm)
 }
 
-func (a *App) GetReportData(reportRequests []core.RepoSearchResult) (map[string]core.ReportResult, error) {
-	return core.GetReportData(reportRequests)
+func (a *App) GetReportData(githubToken string, reportRequests []core.RepoSearchResult) (map[string]core.ReportResult, error) {
+	return core.GetReportData(githubToken, reportRequests)
+}
+
+func (a *App) StoreGithubToken(token string) (bool, error) {
+	return core.StoreSecret(token)
+}
+
+func (a *App) GetGithubToken() (string, error) {
+	return core.GetSecret()
 }

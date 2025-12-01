@@ -4,7 +4,6 @@ import { useDeploymentStore, type Repo } from "../stores/deployment";
 import { useModalStore } from "../stores/modal";
 import Button from "./Button.vue";
 import LoadingIcon from "./LoadingIcon.vue";
-import { RepoSearch } from "../../wailsjs/go/main/App";
 
 const modalStore = useModalStore();
 const deploymentStore = useDeploymentStore();
@@ -27,14 +26,16 @@ function handleSearchInput() {
 }
 
 async function searchRepos() {
-  try {
-    isLoading.value = true;
-    const repos = await RepoSearch(searchTerm.value);
-    isLoading.value = false;
-    searchResults.value = repos;
-  } catch (err) {
-    const errMessage = typeof err === "string" ? err : "Unknown err...";
-    errorMessage.value = errMessage;
+  errorMessage.value = '';
+  isLoading.value = true;
+
+  const repos = await deploymentStore.repoSearch(searchTerm.value);
+  isLoading.value = false;
+  
+  if ('error' in repos && repos.error) {
+    errorMessage.value = repos.error;
+  } else {
+    searchResults.value = repos.results ?? [];
   }
 }
 

@@ -1,33 +1,24 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { GetReportData } from "../../wailsjs/go/main/App";
 import { useDeploymentStore } from "../stores/deployment";
+import { useReportStore } from "../stores/report";
 import router from "../router";
 import LoadingIcon from "../components/LoadingIcon.vue";
 import Button from "../components/Button.vue";
 
-type ReportData = Record<
-    string,
-    {
-        codebases: string[];
-        breakingChanges: string[];
-    }
->;
-
-const reportData = ref<ReportData>({});
 const isLoading = ref(true);
 const deploymentStore = useDeploymentStore();
+const reportStore = useReportStore();
 
 async function getReportData() {
-  const repos = deploymentStore.repos;
-  // TODO: handle error
-  const data = await GetReportData(repos);
-  reportData.value = data;
+  isLoading.value = true;
+  await reportStore.getReportData();
   isLoading.value = false;
 }
 
+// TODO: move to store getter
 const tickets = computed(() => {
-  const prepared = Object.entries(reportData.value).map(([key, value]) => {
+  const prepared = Object.entries(reportStore.reportData).map(([key, value]) => {
     return {
       name: key,
       codebases: value.codebases,
@@ -44,8 +35,19 @@ onMounted(() => {
 
 <template>
   <div class="w-full">
+    <div v-if="reportStore.error">
+      <p class="mt-20 text-center">Failed to retrieve report data, please try again</p>
+      <div>
+        <Button
+          label="Go back"
+          type="primary"
+          @click="router.push({ name: 'Deployment' })"
+        />
+      </div>
+    </div>
+
     <div
-      v-if="isLoading"
+      v-else-if="isLoading"
       class="flex justify-center items-center h-screen"
     >
       <LoadingIcon />
