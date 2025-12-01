@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"regexp"
 
 	"github.com/google/go-github/v79/github"
@@ -16,12 +15,11 @@ type ReportResult struct {
 	BreakingChanges []string `json:"breakingChanges"`
 }
 
-func GetReportData(reportRequests []RepoSearchResult) (map[string]ReportResult, error) {
+func GetReportData(githubToken string, reportRequests []RepoSearchResult) (map[string]ReportResult, error) {
 	if len(reportRequests) == 0 {
 		return map[string]ReportResult{}, nil
 	}
 
-	githubToken := os.Getenv("GH_CC_ORG_TOKEN")
 	tokenSource := oauth2.StaticTokenSource(
 		&oauth2.Token{AccessToken: githubToken},
 	)

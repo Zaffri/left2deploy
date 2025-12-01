@@ -1,4 +1,4 @@
-module Left2deploy
+module github.com/zaffri/left2deploy
 
 go 1.24.0
 
@@ -7,11 +7,14 @@ toolchain go1.24.4
 require (
 	github.com/google/go-github/v79 v79.0.0
 	github.com/wailsapp/wails/v2 v2.11.0
+	github.com/zalando/go-keyring v0.2.6
 	golang.org/x/oauth2 v0.33.0
 )
 
 require (
+	al.essio.dev/pkg/shellescape v1.5.1 // indirect
 	github.com/bep/debounce v1.2.1 // indirect
+	github.com/danieljoos/wincred v1.2.2 // indirect
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/godbus/dbus/v5 v5.1.0 // indirect
 	github.com/google/go-querystring v1.1.0 // indirect
