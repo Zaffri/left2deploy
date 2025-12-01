@@ -34,4 +34,4 @@ To build a redistributable, production mode package, use `wails build`.
 - UX improvement - select multiple repos without leaving modal
 - Ability to customise whats important i.e. what information to extract from commits messages (rather than default commitizen field names)
 - Safety warning that alerts user if a particular repo's commits do not follow your expected shape e.g. don't have required fields that you configure ('Closes', 'Breaking change' etc.)
-- Access token encryption
+- Access token should be stored in keyring

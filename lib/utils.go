@@ -21,7 +21,7 @@ func extractUsingRegex(inputString string, targetText string, nameCaptureGroup s
 	stringMatches := regex.FindStringSubmatch(inputString)
 
 	if len(stringMatches) > 1 {
-		dataIndex := regex.SubexpIndex("commitDataToExtract")
+		dataIndex := regex.SubexpIndex(nameCaptureGroup)
 
 		if dataIndex != 0 {
 			return stringMatches[dataIndex]
