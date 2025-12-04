@@ -36,7 +36,9 @@ onMounted(() => {
 <template>
   <div class="w-full">
     <div v-if="reportStore.error">
-      <p class="mt-20 text-center">Failed to retrieve report data, please try again</p>
+      <p class="mt-20 text-center">
+        Failed to retrieve report data, please try again
+      </p>
       <div>
         <Button
           label="Go back"
@@ -60,8 +62,12 @@ onMounted(() => {
       <div class="flex justify-between">
         <div class="flex justify-between gap-x-4 p-4 bg-white shadow-lg rounded-lg">
           <div v-for="repo in deploymentStore.repos">
-            <div class="text-sm text-gray-700 border-r border-gray-300 pr-4">{{ repo.name }}</div>
-            <div class="text-sm text-blue-600">{{ repo.lastDeployedVersion }} &rarr; {{ repo.targetVersion }}</div>
+            <div class="text-sm text-gray-700 border-r border-gray-300 pr-4">
+              {{ repo.name }}
+            </div>
+            <div class="text-sm text-blue-600">
+              {{ repo.lastDeployedVersion }} &rarr; {{ repo.targetVersion }}
+            </div>
           </div>
         </div>
 

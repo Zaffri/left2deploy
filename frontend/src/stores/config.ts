@@ -21,6 +21,7 @@ export const useConfigStore = defineStore("config", {
     },
     async getGithubToken() {
       try {
+        this.error = '';
         const token = await GetGithubToken();
         this.githubToken = token;
       } catch (err) {

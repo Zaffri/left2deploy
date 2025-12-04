@@ -11,10 +11,7 @@ const isLoading = ref(true);
 
 onMounted(async () => {
   await store.getGithubToken();
-
-  if (store.githubToken) {
-    isLoading.value = false
-  }
+  isLoading.value = false;
 });
 </script>
 
@@ -33,7 +30,10 @@ onMounted(async () => {
     <LoadingIcon />
   </div>
 
-  <div v-else class="flex flex-col items-center p-8 bg-gray-50 min-h-screen">
+  <div
+    v-else
+    class="flex flex-col items-center p-8 bg-gray-50 min-h-screen"
+  >
     <Setup v-if="!store.githubToken" />
     <router-view v-else />
   </div>
