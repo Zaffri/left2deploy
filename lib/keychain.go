@@ -23,8 +23,9 @@ func GetSecret() (string, error) {
 	secret, err := keyring.Get(serviceName, user)
 
 	if err != nil {
-		return "", errors.New("failed to get token from keychain")
+		if !errors.Is(err, keyring.ErrNotFound) {
+			return "", errors.New("failed to get token from keychain")
+		}
 	}
-
 	return secret, nil
 }
