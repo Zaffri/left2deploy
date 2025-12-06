@@ -47,7 +47,7 @@ export const useDeploymentStore = defineStore("deployment", {
         const results = await RepoSearch(config.githubToken, searchTerm);
         return { results };
       } catch (err) {
-        return { error: 'Failed to perform search, please try again.' };
+        return { error: 'Failed to perform search, please ensure you have shared the correct token with valid permissions.' };
       }
     }
   },

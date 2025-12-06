@@ -1,4 +1,6 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import router from '../router';
+</script>
 
 <template>
   <nav class="fixed top-0 left-0 right-0 z-10 bg-white shadow-md">
@@ -14,6 +16,7 @@
           <button
             type="button"
             class="rounded-full bg-white p-2 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            @click="router.push({ name: 'Configure' })"
           >
             <svg
               class="h-6 w-6"
