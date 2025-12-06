@@ -2,12 +2,14 @@
 import { ref } from "vue";
 import Info from "../components/Info.vue";
 import { useConfigStore } from "../stores/config";
+import router from "../router";
 
 const store = useConfigStore();
 const githubToken = ref("");
 
 function setGithubToken() {
   store.setGithubToken(githubToken.value);
+  router.push({ name: 'Deployment' });
 }
 </script>
 
@@ -18,8 +20,7 @@ function setGithubToken() {
     </h2>
 
     <Info
-      text="Note: this will not be stored, it will only be used for READ-only
-        API calls during this session."
+      text="Note: the GitHub token will be stored safely in your operating systems credential manager."
     />
 
     <div class="flex space-x-3">
