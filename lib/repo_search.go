@@ -14,6 +14,7 @@ type RepoSearchResult struct {
 	LastDeployedVersion string `json:"lastDeployedVersion"`
 	LatestVersion       string `json:"latestVersion"`
 	TargetVersion       string `json:"targetVersion"`
+	UntaggedCommits     bool   `json:"untaggedCommits"`
 }
 
 func RepoSearch(githubToken, searchTerm string) ([]RepoSearchResult, error) {
@@ -23,7 +24,6 @@ func RepoSearch(githubToken, searchTerm string) ([]RepoSearchResult, error) {
 	oauthClient := oauth2.NewClient(context.Background(), tokenSource)
 	client := github.NewClient(oauthClient)
 
-	// TODO: tidy up all errors returned, should be friendly for user
 	myOrg, err := getCurrentOrg(client)
 
 	if err != nil {
@@ -53,19 +53,21 @@ func RepoSearch(githubToken, searchTerm string) ([]RepoSearchResult, error) {
 				return nil, errors.New(errorMessage)
 			}
 
-			// TODO: should it be latest commit instead (tag may not be created yet)?
-			latestTag, err := getLatestTag(client, orgName, repoName)
+			latestTag, latestTagTimestamp, err := getLatestTag(client, orgName, repoName)
 
 			if err != nil {
 				errorMessage := fmt.Sprintf("Failed to fetch latest version for '%s'", repoName)
 				return nil, errors.New(errorMessage)
 			}
 
+			untaggedCommits := getLatestCommitAndCheckUntagged(client, latestTagTimestamp, orgName, repoName)
+
 			searchResult := RepoSearchResult{
 				Name:                *repo.Name,
 				LastDeployedVersion: lastDeployedVersion,
 				LatestVersion:       latestTag,
 				TargetVersion:       latestTag,
+				UntaggedCommits:     untaggedCommits,
 			}
 			searchResults = append(searchResults, searchResult)
 		}

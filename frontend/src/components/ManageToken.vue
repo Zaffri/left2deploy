@@ -24,7 +24,9 @@ function clearGithubToken() {
 <template>
   <Info text="You already have a github token setup. Feel free to modify or clear it here." />
 
-  <div v-if="configStore.error">{{ configStore.error }}</div>
+  <div v-if="configStore.error">
+    {{ configStore.error }}
+  </div>
 
   <div class="flex space-x-4">
     <input

@@ -3,8 +3,8 @@ import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{
-        size?: "small" | "large";
-    }>(),
+    size?: "small" | "large";
+  }>(),
   {
     size: "large",
   },

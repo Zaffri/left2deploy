@@ -5,6 +5,7 @@ export namespace core {
 	    lastDeployedVersion: string;
 	    latestVersion: string;
 	    targetVersion: string;
+	    untaggedCommits: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new RepoSearchResult(source);
@@ -16,6 +17,7 @@ export namespace core {
 	        this.lastDeployedVersion = source["lastDeployedVersion"];
 	        this.latestVersion = source["latestVersion"];
 	        this.targetVersion = source["targetVersion"];
+	        this.untaggedCommits = source["untaggedCommits"];
 	    }
 	}
 
