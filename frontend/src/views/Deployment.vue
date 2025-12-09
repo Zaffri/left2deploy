@@ -4,6 +4,7 @@ import { useDeploymentStore } from "../stores/deployment";
 import router from "../router";
 import Button from "../components/Button.vue";
 import { computed } from "vue";
+import Info from "../components/Info.vue";
 
 const modalStore = useModalStore();
 const deploymentStore = useDeploymentStore();
@@ -79,6 +80,13 @@ const validDeploymentData = computed(() => {
             @click="removeRepo(repo.name)"
           />
         </div>
+      </div>
+
+      <div
+        v-if="repo.untaggedCommits"
+        class="flex-1"
+      >
+        <Info text="Warning: this repo has untagged commits i.e. commits that are not yet assigned to a release" />
       </div>
 
       <div class="flex space-x-6">

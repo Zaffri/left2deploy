@@ -31,9 +31,10 @@ To build a redistributable, production mode package, use `wails build`.
 - Helpful linux tool for checking keychain/keyring `secret-tool lookup service SERVICE_NAME username USER`
 
 ### Future additions
-- Safety warning to alert user that there are commits after latest tag i.e. commits not in release
 - Ability to change the 'LAST_DEPLOYED_VERSION' variable name - useful as a repo is likely to deploy to multiple envs, and we can define which we want to use per deployment e.g. a variable for dev, staging, prod etc.
+- Ability to save deployments - save user from typing in each time!
 - Harden token handling - avoid holding token in Vue state if possible, move to Go side? (alternativaly could just access keychain/keyring each time its needed)
+- Ability to specify a commit hash rather than just a git tag!
 - Use wails logger rather than simple prints - https://wails.io/docs/next/reference/runtime/log/
 - UX improvement - select multiple repos without leaving modal, auto focus on modal open, and exclude repos already selected
 - Make CLI option - move Go repo code into one package to reuse across CLI and desktop 
