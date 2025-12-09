@@ -23,11 +23,6 @@ func getRepoVariable(client *github.Client, organisation string, repoName string
 	return variable.Value, nil
 }
 
-func getCommitByHash(client *github.Client, organisation string, repoName string, hash string) (*github.RepositoryCommit, error) {
-	commit, _, err := client.Repositories.GetCommit(context.Background(), organisation, repoName, hash, nil)
-	return commit, err
-}
-
 func getLatestTag(client *github.Client, organisation string, repoName string) (string, github.Timestamp, error) {
 	tags, _, err := client.Repositories.ListTags(context.Background(), organisation, repoName, nil)
 
@@ -51,7 +46,7 @@ func getLatestTag(client *github.Client, organisation string, repoName string) (
 
 	// tagCommit contains limited details (can be omitted), if we dont have it then use separate fetch to try grab full commit
 	if tagCommit.SHA != nil && tagCommit.Committer == nil {
-		commit, err := getCommitByHash(client, organisation, repoName, *tagCommit.SHA)
+		commit, _, err := client.Repositories.GetCommit(context.Background(), organisation, repoName, *tagCommit.SHA, nil)
 
 		if err == nil {
 			if commit.Commit.Committer != nil && commit.Commit.Committer.Date != nil {
@@ -97,14 +92,10 @@ func hasUntaggedCommits(commit github.RepositoryCommit, tagTimestamp github.Time
 
 func getLatestCommitAndCheckUntagged(client *github.Client, latestTagTimestamp github.Timestamp, orgName string, repoName string) bool {
 	latestCommit, err := getLatestCommit(client, orgName, repoName)
-	var untaggedCommits bool = false
 
-	if err == nil {
-		untaggedCommits = hasUntaggedCommits(latestCommit, latestTagTimestamp)
-	} else {
+	if err != nil {
 		fmt.Println("error occurred, could have additional commits", err)
-		untaggedCommits = true
+		return true
 	}
-
-	return untaggedCommits
+	return hasUntaggedCommits(latestCommit, latestTagTimestamp)
 }
