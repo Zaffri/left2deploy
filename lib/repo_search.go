@@ -14,7 +14,7 @@ type RepoSearchResult struct {
 	LastDeployedVersion string `json:"lastDeployedVersion"`
 	LatestVersion       string `json:"latestVersion"`
 	TargetVersion       string `json:"targetVersion"`
-	UntaggedCommits     bool   `json:"untaggedCommits"`
+	UntaggedCommits     int    `json:"untaggedCommits"`
 }
 
 func RepoSearch(githubToken, searchTerm string) ([]RepoSearchResult, error) {

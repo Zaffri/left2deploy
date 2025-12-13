@@ -74,28 +74,38 @@ func getLatestCommit(client *github.Client, organisation string, repoName string
 	return *commits[0], nil
 }
 
-func hasUntaggedCommits(commit github.RepositoryCommit, tagTimestamp github.Timestamp) bool {
-	if commit.Commit != nil && commit.Commit.Committer != nil && commit.Commit.Committer.Date != nil {
-		commitDate := *commit.Commit.Committer.Date
+const (
+	UntaggedFalse   = iota
+	UntaggedTrue    = iota
+	UntaggedUnknown = iota
+)
 
-		if commitDate.After(tagTimestamp.Time) {
-			return true
-		}
-	} else {
-		// TODO: if we cant determine if there are untagged commits, set to true for now - could use enum later e.g. (0: false, 1: true, 2: cant tell)
-		fmt.Println("We dont have data neccessary to check, could have additional commits - dont want to stop the world..")
-		return true
+func hasUntaggedCommits(commit github.RepositoryCommit, tagTimestamp github.Timestamp) int {
+	if tagTimestamp == (github.Timestamp{}) {
+		fmt.Println("We dont have data neccessary to check - missing tag timestamp")
+		return UntaggedUnknown
 	}
 
-	return false
+	if commit.Commit == nil || commit.Commit.Committer == nil || commit.Commit.Committer.Date == nil {
+		fmt.Println("We dont have data neccessary to check - missing commit timestamp")
+		return UntaggedUnknown
+	}
+
+	commitDate := *commit.Commit.Committer.Date
+
+	if commitDate.After(tagTimestamp.Time) {
+		return UntaggedTrue
+	}
+
+	return UntaggedFalse
 }
 
-func getLatestCommitAndCheckUntagged(client *github.Client, latestTagTimestamp github.Timestamp, orgName string, repoName string) bool {
+func getLatestCommitAndCheckUntagged(client *github.Client, latestTagTimestamp github.Timestamp, orgName string, repoName string) int {
 	latestCommit, err := getLatestCommit(client, orgName, repoName)
 
 	if err != nil {
 		fmt.Println("error occurred, could have additional commits", err)
-		return true
+		return UntaggedUnknown
 	}
 	return hasUntaggedCommits(latestCommit, latestTagTimestamp)
 }

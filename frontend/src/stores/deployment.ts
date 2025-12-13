@@ -7,7 +7,7 @@ export type Repo = {
   lastDeployedVersion: string;
   latestVersion: string;
   targetVersion: string;
-  untaggedCommits: boolean;
+  untaggedCommits: number;
 };
 
 const state = (): {
