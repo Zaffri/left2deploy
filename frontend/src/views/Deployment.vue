@@ -40,6 +40,15 @@ const validDeploymentData = computed(() => {
 
   return containsInvalidRepo ? false : true;
 });
+
+function untaggedMessage(code: number) {
+  const mapping = {
+    0: '',
+    1: 'Warning: this repo has untagged commits i.e. commits that are not yet assigned to a release',
+    2: 'Warning: unable to determine whether or not there are untagged commits i.e. commits that are not yet assigned to a release',
+  } as const;
+  return code in mapping ? mapping[code as keyof typeof mapping] : '';
+}
 </script>
 
 <template>
@@ -86,7 +95,7 @@ const validDeploymentData = computed(() => {
         v-if="repo.untaggedCommits"
         class="flex-1"
       >
-        <Info text="Warning: this repo has untagged commits i.e. commits that are not yet assigned to a release" />
+        <Info :text="untaggedMessage(repo.untaggedCommits)" />
       </div>
 
       <div class="flex space-x-6">

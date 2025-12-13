@@ -25,8 +25,8 @@ func TestHasUntaggedCommitsTrue(t *testing.T) {
 
 	result := hasUntaggedCommits(latestCommit, latestTagTimestamp)
 
-	if !result {
-		t.Errorf(`TesthasUntaggedCommitsTrue() = %t should equal %t`, result, true)
+	if result != 1 {
+		t.Errorf(`TesthasUntaggedCommitsTrue() = %d should equal %d`, result, 1)
 	}
 }
 
@@ -46,8 +46,8 @@ func TestHasUntaggedCommitsFalse(t *testing.T) {
 
 	result := hasUntaggedCommits(latestCommit, latestTagTimestamp)
 
-	if result {
-		t.Errorf(`TestHasUntaggedCommitsFalse() = %t should equal %t`, result, false)
+	if result != 0 {
+		t.Errorf(`TestHasUntaggedCommitsFalse() = %d should equal %d`, result, 0)
 	}
 }
 
@@ -58,8 +58,8 @@ func TestHasUntaggedCommitsNoData(t *testing.T) {
 
 	result := hasUntaggedCommits(latestCommit, latestTagTimestamp)
 
-	if !result {
-		t.Errorf(`TestHasUntaggedCommitsNoData() = %t should equal %t`, result, true)
+	if result != 2 {
+		t.Errorf(`TestHasUntaggedCommitsNoData() = %d should equal %d`, result, 2)
 	}
 }
 
@@ -78,8 +78,8 @@ func TestHasUntaggedCommitsNoTagTimestamp(t *testing.T) {
 
 	result := hasUntaggedCommits(latestCommit, latestTagTimestamp)
 
-	if !result {
-		t.Errorf(`TestHasUntaggedCommitsNoTagTimestamp() = %t should equal %t`, result, true)
+	if result != 2 {
+		t.Errorf(`TestHasUntaggedCommitsNoTagTimestamp() = %d should equal %d`, result, 2)
 	}
 }
 
@@ -96,7 +96,7 @@ func TestHasUntaggedCommitsNoCommitTimestamp(t *testing.T) {
 
 	result := hasUntaggedCommits(latestCommit, latestTagTimestamp)
 
-	if !result {
-		t.Errorf(`TestHasUntaggedCommitsNoCommitTimestamp() = %t should equal %t`, result, true)
+	if result != 2 {
+		t.Errorf(`TestHasUntaggedCommitsNoCommitTimestamp() = %d should equal %d`, result, 2)
 	}
 }
