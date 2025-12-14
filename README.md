@@ -23,7 +23,23 @@ to this in your browser, and you can call your Go code from devtools.
 
 ### Building
 
-To build a redistributable, production mode package, use `wails build`.
+There is a release Github action which is triggered on tag push. It uses `wails build` command to create binaries for Linux, Mac and windows. You can trigger it by doing the following:
+
+1. Create a new tag locally. It must begin with a `v`
+
+```bash
+git tag v1.0.0
+```
+
+2. Push tag
+
+```bash
+git push --tags
+```
+
+3. Verify that a new action has been kicked off. Once complete we should have 3 new binaries associated with a GitHub release.
+
+Note: you can use the following tool to help test actions locally: [act](https://github.com/nektos/act)
 
 ### Notes for final README/docs
 - Designed for org repos, setup PAT token for the org and make sure members READ permission is set.

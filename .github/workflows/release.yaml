@@ -4,14 +4,6 @@ on:
   push:
     tags:
       - 'v*'
-  
-  workflow_dispatch:
-    inputs:
-      branch:
-        description: 'Select branch to create release from'
-        required: true
-        default: master
-        type: string
 
 jobs:
   tests:
@@ -25,13 +17,36 @@ jobs:
         with: 
           go-version: '1.24.4'
       - name: Run Go unit tests
-        run: got test ./...
-  # TODO: finish build step
-  # build:
-  #   name: Create builds
-  #   needs: tests
-  #   runs-on: ubuntu-latest
-  #   steps:
-  # TODO: finish create release
-  # release:
-  #   name: Create release
+        run: go test ./lib
+
+  build:
+    name: Create builds
+    needs: tests
+    strategy:
+      fail-fast: false
+      matrix:
+        build:
+          - name: 'Left2deploy'
+            platform:  'linux/amd64'
+            os: 'ubuntu-latest'
+          - name: 'Left2deploy'
+            platform:  'windows/amd64'
+            os: 'windows-latest'
+          - name: 'Left2deploy'
+            platform:  'darwin/universal'
+            os: 'macos-latest'
+    runs-on: ${{ matrix.build.os }}
+    steps:
+      - name: Checkout codebase
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Build wails
+        uses: dAppServer/wails-build-action@v2.2
+        id: build
+        with:
+          build-name: ${{ matrix.build.name }}
+          build-platform: ${{ matrix.build.platform }}
+          package: true
+          go-version: '1.24.4'
+          node-version: '22.14.0'
