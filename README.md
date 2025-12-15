@@ -47,6 +47,7 @@ Note: you can use the following tool to help test actions locally: [act](https:/
 - Helpful linux tool for checking keychain/keyring `secret-tool lookup service SERVICE_NAME username USER`
 
 ### Future additions
+- Uncomment MacOS build step from release workflow - need to ensure .app is handled
 - Ability to change the 'LAST_DEPLOYED_VERSION' variable name - useful as a repo is likely to deploy to multiple envs, and we can define which we want to use per deployment e.g. a variable for dev, staging, prod etc.
 - Ability to save deployments - save user from typing in each time!
 - Harden token handling - avoid holding token in Vue state if possible, move to Go side? (alternativaly could just access keychain/keyring each time its needed)
