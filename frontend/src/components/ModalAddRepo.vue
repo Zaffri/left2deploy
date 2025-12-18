@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useDeploymentStore, type Repo } from "../stores/deployment";
 import { useModalStore } from "../stores/modal";
 import Button from "./Button.vue";
@@ -7,6 +7,7 @@ import LoadingIcon from "./LoadingIcon.vue";
 
 const modalStore = useModalStore();
 const deploymentStore = useDeploymentStore();
+const searchInputRef = ref<HTMLInputElement | null>(null);
 const searchTerm = ref("");
 const errorMessage = ref("");
 const searchResults = ref<Repo[]>([]);
@@ -56,6 +57,12 @@ function debounce<T extends Function>(callback: T, waitInMs: number) {
 const selectedRepos = computed(() => {
   return searchResults.value.filter(searchResult => searchResult.selected);
 });
+
+onMounted(() => {
+  if (searchInputRef.value) {
+    searchInputRef.value.focus();
+  }
+});
 </script>
 
 <template>
@@ -70,6 +77,7 @@ const selectedRepos = computed(() => {
       </div>
 
       <input
+        ref="searchInputRef"
         v-model="searchTerm"
         type="text"
         placeholder="Search..."
