@@ -8,6 +8,7 @@ export type Repo = {
   latestVersion: string;
   targetVersion: string;
   untaggedCommits: number;
+  selected?: boolean;
 };
 
 const state = (): {
@@ -26,6 +27,9 @@ export const useDeploymentStore = defineStore("deployment", {
       }
       this.repos.push(newRepo);
       return { ok: true };
+    },
+    addRepos(repos: Repo[]) {
+      repos.forEach((repo) => this.addRepo(repo));
     },
     updateRepoVersion(repoName: string, newVersion: string) {
       const targetRepo = this.repos.find((repo) => repo.name === repoName);
@@ -46,7 +50,16 @@ export const useDeploymentStore = defineStore("deployment", {
       try {
         const config = useConfigStore();
         const results = await RepoSearch(config.githubToken, searchTerm);
-        return { results };
+
+        const availableForSelection = results.reduce<Repo[]>((acc, current) => {
+          const alreadySelected = this.repos.find(repo => repo.name === current.name);
+          if (alreadySelected) return acc;
+
+          acc.push({ ...current, selected: false });
+          return acc;
+        }, []);
+
+        return { results: availableForSelection };
       } catch (err) {
         return { error: 'Failed to perform search, please ensure you have shared the correct token with valid permissions.' };
       }

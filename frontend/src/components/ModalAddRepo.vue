@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useDeploymentStore, type Repo } from "../stores/deployment";
 import { useModalStore } from "../stores/modal";
 import Button from "./Button.vue";
@@ -14,8 +14,8 @@ const isLoading = ref(false);
 
 const searchFunction = debounce(searchRepos, 300);
 
-function addRepo(repo: Repo) {
-  deploymentStore.addRepo(repo);
+function addRepos(repos: Repo[]) {
+  deploymentStore.addRepos(repos);
   modalStore.deactiveModal();
 }
 
@@ -52,6 +52,10 @@ function debounce<T extends Function>(callback: T, waitInMs: number) {
     }, waitInMs);
   };
 }
+
+const selectedRepos = computed(() => {
+  return searchResults.value.filter(searchResult => searchResult.selected);
+});
 </script>
 
 <template>
@@ -64,6 +68,7 @@ function debounce<T extends Function>(callback: T, waitInMs: number) {
       <div v-if="errorMessage">
         Error: {{ errorMessage }}
       </div>
+
       <input
         v-model="searchTerm"
         type="text"
@@ -71,12 +76,14 @@ function debounce<T extends Function>(callback: T, waitInMs: number) {
         class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm"
         @keyup="handleSearchInput"
       >
+
       <div
         v-if="isLoading"
         class="my-2"
       >
         <LoadingIcon size="small" />
       </div>
+
       <div
         v-if="!isLoading && searchResults.length"
         id="autocomplete-dropdown"
@@ -85,16 +92,32 @@ function debounce<T extends Function>(callback: T, waitInMs: number) {
         <ul class="py-1">
           <li
             v-for="searchResult in searchResults"
-            class="px-4 py-2 cursor-pointer hover:bg-gray-100"
-            @click="addRepo(searchResult)"
-          >
-            {{ searchResult.name }}
+            :key="searchResult.name"
+            class="cursor-pointer hover:bg-gray-100"
+            >
+            <label class="px-4 py-2 flex items-center cursor-pointer space-x-3">
+              <input type="checkbox" class="peer sr-only" v-model="searchResult.selected" />
+              
+              <div class="h-4 w-4 rounded border-2 border-gray-300 bg-white transition-colors peer-checked:border-blue-600 peer-checked:bg-blue-600"></div>
+              
+              <svg class="h-3 w-3 text-white opacity-0 transition-opacity peer-checked:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+              </svg>
+
+              {{ searchResult.name }}
+            </label>
           </li>
         </ul>
       </div>
     </div>
 
     <div class="flex justify-end space-x-2">
+      <Button
+        type="primary"
+        label="Confirm"
+        @click="addRepos(selectedRepos)"
+      />
+
       <Button
         label="Cancel"
         @click="modalStore.deactiveModal()"

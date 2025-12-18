@@ -73,6 +73,7 @@ function untaggedMessage(code: number) {
 
     <div
       v-for="repo in deploymentStore.repos"
+      :key="repo.name"
       class="w-full mt-6 bg-white p-6 rounded-lg shadow-xl"
     >
       <div class="flex justify-between">
