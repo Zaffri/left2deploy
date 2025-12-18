@@ -102,14 +102,28 @@ onMounted(() => {
             v-for="searchResult in searchResults"
             :key="searchResult.name"
             class="cursor-pointer hover:bg-gray-100"
-            >
+          >
             <label class="px-4 py-2 flex items-center cursor-pointer space-x-3">
-              <input type="checkbox" class="peer sr-only" v-model="searchResult.selected" />
+              <input
+                v-model="searchResult.selected"
+                type="checkbox"
+                class="peer sr-only"
+              >
               
-              <div class="h-4 w-4 rounded border-2 border-gray-300 bg-white transition-colors peer-checked:border-blue-600 peer-checked:bg-blue-600"></div>
+              <div class="h-4 w-4 rounded border-2 border-gray-300 bg-white transition-colors peer-checked:border-blue-600 peer-checked:bg-blue-600" />
               
-              <svg class="h-3 w-3 text-white opacity-0 transition-opacity peer-checked:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+              <svg
+                class="h-3 w-3 text-white opacity-0 transition-opacity peer-checked:opacity-100"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="3"
+                  d="M5 13l4 4L19 7"
+                />
               </svg>
 
               {{ searchResult.name }}
