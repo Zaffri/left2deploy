@@ -61,7 +61,7 @@ onMounted(() => {
     >
       <div class="flex justify-between">
         <div class="flex justify-between gap-x-4 p-4 bg-white shadow-lg rounded-lg">
-          <div v-for="repo in deploymentStore.repos">
+          <div v-for="repo in deploymentStore.repos" :key="repo.name">
             <div class="text-sm text-gray-700 border-r border-gray-300 pr-4">
               {{ repo.name }}
             </div>
@@ -84,6 +84,7 @@ onMounted(() => {
 
         <span
           v-for="ticket in tickets"
+          :key="ticket.name"
           class="ml-4 text-xs font-medium text-indigo-100 bg-indigo-500 px-2 py-0.5 rounded-full"
         >
           {{ ticket.name }}
@@ -98,6 +99,7 @@ onMounted(() => {
         <div class="space-y-3">
           <div
             v-for="ticket in tickets"
+            :key="ticket.name"
             class="p-3 bg-gray-50 border border-gray-200 rounded-md"
           >
             <div>
@@ -117,6 +119,7 @@ onMounted(() => {
                   v-for="(
                     breakingChange, index
                   ) in ticket.breakingChanges"
+                  :key="breakingChange"
                 >
                   <span class="font-medium">Breaking change:</span>
                   {{ breakingChange }}
