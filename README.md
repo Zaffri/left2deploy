@@ -91,7 +91,6 @@ Note: you can use the following tool to help test certain actions locally: [act]
 - Harden token handling - avoid holding token in Vue state if possible, move to Go side? (alternativaly could just access keychain/keyring each time its needed)
 - Ability to specify a commit hash rather than just a git tag!
 - Use wails logger rather than simple prints - https://wails.io/docs/next/reference/runtime/log/
-- UX improvement - auto focus on modal open
 - Add CLI option - Go code can be shared between existing UI and CLI tool, it currently lives in lib.
 - Ability to customise whats important i.e. what information/fields to extract from commits messages (rather than default commitizen field names)
 - Safety warning that alerts user if a particular repo's commits do not follow your expected shape e.g. don't have required fields that you configure ('Closes', 'Breaking change' etc.)
