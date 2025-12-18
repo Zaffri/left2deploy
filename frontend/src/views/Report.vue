@@ -61,7 +61,10 @@ onMounted(() => {
     >
       <div class="flex justify-between">
         <div class="flex justify-between gap-x-4 p-4 bg-white shadow-lg rounded-lg">
-          <div v-for="repo in deploymentStore.repos" :key="repo.name">
+          <div
+            v-for="repo in deploymentStore.repos"
+            :key="repo.name"
+          >
             <div class="text-sm text-gray-700 border-r border-gray-300 pr-4">
               {{ repo.name }}
             </div>

@@ -61,6 +61,7 @@ export const useDeploymentStore = defineStore("deployment", {
 
         return { results: availableForSelection };
       } catch (err) {
+        console.error(err);
         return { error: 'Failed to perform search, please ensure you have shared the correct token with valid permissions.' };
       }
     }
