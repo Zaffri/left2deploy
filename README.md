@@ -35,7 +35,7 @@ In order to get the benefits from this setup, your deployment process must updat
 
 ### Preparing a deployment
 
-Now with your access token setup you are ready to start. Simply use the 'Add repo' button to select a new codebase. Using the search select your desired repository.
+Now with your access token setup you are ready to start. Simply use the 'Add repo' button to select a new codebase. Using the search, select your desired repository.
 
 ![Left2deploy report search/add screenshot](docs/repo-search.png)
 
